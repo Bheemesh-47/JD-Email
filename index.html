@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ethnotech Job Info Table Generator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f3f6fa;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    h1 {
+      color: #0a58ca;
+      margin-bottom: 15px;
+    }
+    form {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      max-width: 500px;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+    label {
+      font-weight: 600;
+      color: #333;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin: 8px 0 15px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #0a58ca;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover {
+      background: #084298;
+    }
+    #table-container {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+      width: 90%;
+      max-width: 700px;
+      display: none;
+      position: relative;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th {
+      background-color: #0a58ca;
+      color: white;
+      padding: 10px;
+      text-align: left;
+      border: 1px solid #ddd;
+    }
+    td {
+      background-color: #f8f9fa;
+      padding: 10px;
+      border: 1px solid #ddd;
+      font-weight: 500;
+    }
+    #downloadBtn {
+      margin-top: 15px;
+      background: #198754;
+    }
+    #downloadBtn:hover {
+      background: #146c43;
+    }
+    #logo {
+      width: 160px;
+      display: block;
+      margin: 0 auto 10px;
+    }
+    #headerTitle {
+      text-align: center;
+      font-size: 1.2em;
+      font-weight: 700;
+      color: #084298;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Job Information Table Generator</h1>
+  <form id="infoForm">
+    <label>Company Name:</label><input type="text" id="company" required>
+    <label>Job Role:</label><input type="text" id="role" required>
+    <label>Salary Package:</label><input type="text" id="salary" required>
+    <label>Degree:</label><input type="text" id="degree" required>
+    <label>Streams:</label><input type="text" id="streams" required>
+    <label>Are Current Backlogs Permitted?</label>
+    <select id="backlogs" required><option value="">Select</option><option>Yes</option><option>No</option></select>
+    <label>Bond:</label><input type="text" id="bond" required>
+    <label>Job Location:</label><input type="text" id="location" required>
+    <label>Recipient Emails (comma separated):</label><input type="text" id="emails" required>
+    <button type="submit">Generate Table</button>
+  </form>
+  <div id="table-container">
+    <img id="logo" src="Logo Eth.png" alt="Ethnotech Academy Logo">
+    <div id="headerTitle">Ethnotech Academy – Job Information Summary</div>
+    <table id="infoTable"><thead><tr><th>Field</th><th>Information</th></tr></thead><tbody></tbody></table>
+    <button id="downloadBtn">Send Email with Image</button>
+  </div>
+  <script>
+    const form = document.getElementById('infoForm');
+    const tableContainer = document.getElementById('table-container');
+    const tbody = document.querySelector('#infoTable tbody');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const info = {
+        'Company Name': company.value,
+        'Job Role': role.value,
+        'Salary Package': salary.value,
+        'Degree': degree.value,
+        'Streams': streams.value,
+        'Backlogs Permitted': backlogs.value,
+        'Bond': bond.value,
+        'Job Location': location.value
+      };
+      tbody.innerHTML = '';
+      Object.entries(info).forEach(([k, v]) => tbody.insertAdjacentHTML('beforeend', `<tr><td>${k}</td><td>${v}</td></tr>`));
+      tableContainer.style.display = 'block';
+      window.scrollTo({ top: tableContainer.offsetTop, behavior: 'smooth' });
+    });
+
+    downloadBtn.addEventListener('click', async () => {
+      downloadBtn.style.display = 'none';
+      const canvas = await html2canvas(tableContainer);
+      const dataUrl = canvas.toDataURL('image/png');
+      downloadBtn.style.display = 'inline-block';
+      const emails = document.getElementById('emails').value.split(',').map(e => e.trim());
+      await fetch('/send-email', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ image: dataUrl, emails })
+      });
+      alert('Email sent successfully!');
+    });
+  </script>
+</body>
+</html>
